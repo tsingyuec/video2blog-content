@@ -84,23 +84,23 @@
 <a id="s01-3-1"></a>
 ### 3.1 从静态批处理到迭代级调度
 
-- 3.1.1 静态批处理（Static Batching）的木桶效应：短请求等待长请求生成完毕造成的 GPU 算力空泡（Bubble） <a id="s01-3-1-1"></a> [PROCESSING]
-- 3.1.2 Orca 迭代级调度（Iteration-Level Scheduling）：以单个 Token 生成步（Step）为粒度的队列状态更新 <a id="s01-3-1-2"></a> [PROCESSING]
-- 3.1.3 异构长度混合执行：Attention 层按请求独立寻址与 Linear 层拼接（Concatenate）为大张量统一计算 <a id="s01-3-1-3"></a> [WAITING]
+- 3.1.1 静态批处理（Static Batching）的木桶效应：短请求等待长请求生成完毕造成的 GPU 算力空泡（Bubble） <a id="s01-3-1-1"></a> [DONE]
+- 3.1.2 Orca 迭代级调度（Iteration-Level Scheduling）：以单个 Token 生成步（Step）为粒度的队列状态更新 <a id="s01-3-1-2"></a> [DONE]
+- 3.1.3 异构长度混合执行：Attention 层按请求独立寻址与 Linear 层拼接（Concatenate）为大张量统一计算 <a id="s01-3-1-3"></a> [DONE]
 
 <a id="s01-3-2"></a>
 ### 3.2 Prefill 与 Decode 的调度博弈与分块预填充（Chunked Prefill）
 
-- 3.2.1 传统 Prefill 优先策略（如 vLLM V0）的问题：新进入的长 Prompt 阻塞正在进行的 Decode 导致 TPOT 剧烈抖动 <a id="s01-3-2-1"></a> [WAITING]
+- 3.2.1 传统 Prefill 优先策略（如 vLLM V0）的问题：新进入的长 Prompt 阻塞正在进行的 Decode 导致 TPOT 剧烈抖动 <a id="s01-3-2-1"></a> [DONE]
 - 3.2.2 Sarathi / Chunked Prefill 核心机制：将长 Prompt 切分为固定大小的 Token 块（Chunks） <a id="s01-3-2-2"></a> [DONE]
-- 3.2.3 混合批次（Hybrid Batching / Piggybacking）：在单次迭代中将 Prefill 块与存量 Decode Token 打包同算，借 Decode 搭车利用计算余量 <a id="s01-3-2-3"></a> [WAITING]
+- 3.2.3 混合批次（Hybrid Batching / Piggybacking）：在单次迭代中将 Prefill 块与存量 Decode Token 打包同算，借 Decode 搭车利用计算余量 <a id="s01-3-2-3"></a> [DONE]
 
 <a id="s01-3-3"></a>
 ### 3.3 显存过载与抢占恢复机制（Preemption）
 
-- 3.3.1 动态生成长度不可预知性引发的显存耗尽（OOM）风险与 FCFS（先来先服务）淘汰原则 <a id="s01-3-3-1"></a> [WAITING]
-- 3.3.2 交换策略（Swapping）：将被害请求的物理 KV 块通过 PCIe 异步拷贝至 CPU 内存（Pinned Memory） <a id="s01-3-3-2"></a> [WAITING]
-- 3.3.3 重计算策略（Recomputation）：直接丢弃 KV Cache，待显存充裕时拼接已生成 Token 重新 Prefill（何时重计算比 Swap 更快） <a id="s01-3-3-3"></a> [WAITING]
+- 3.3.1 动态生成长度不可预知性引发的显存耗尽（OOM）风险与 FCFS（先来先服务）淘汰原则 <a id="s01-3-3-1"></a> [DONE]
+- 3.3.2 交换策略（Swapping）：将被害请求的物理 KV 块通过 PCIe 异步拷贝至 CPU 内存（Pinned Memory） <a id="s01-3-3-2"></a> [DONE]
+- 3.3.3 重计算策略（Recomputation）：直接丢弃 KV Cache，待显存充裕时拼接已生成 Token 重新 Prefill（何时重计算比 Swap 更快） <a id="s01-3-3-3"></a> [DONE]
 
 <a id="s01-4"></a>
 ## 4 显存管理革命 —— vLLM 与 PagedAttention
@@ -108,22 +108,22 @@
 <a id="s01-4-1"></a>
 ### 4.1 传统连续显存分配的三大碎片顽疾
 
-- 4.1.1 预留浪费（Reservation Waste）：按模型最大上下文长度预分配连续显存槽位 <a id="s01-4-1-1"></a> [WAITING]
-- 4.1.2 内部碎片（Internal Fragmentation）：实际生成长度远小于预分配长度导致的闲置空间 <a id="s01-4-1-2"></a> [WAITING]
-- 4.1.3 外部碎片（External Fragmentation）：不同长度请求频繁申请释放导致的非连续显存空洞 <a id="s01-4-1-3"></a> [WAITING]
+- 4.1.1 预留浪费（Reservation Waste）：按模型最大上下文长度预分配连续显存槽位 <a id="s01-4-1-1"></a> [DONE]
+- 4.1.2 内部碎片（Internal Fragmentation）：实际生成长度远小于预分配长度导致的闲置空间 <a id="s01-4-1-2"></a> [DONE]
+- 4.1.3 外部碎片（External Fragmentation）：不同长度请求频繁申请释放导致的非连续显存空洞 <a id="s01-4-1-3"></a> [DONE]
 
 <a id="s01-4-2"></a>
 ### 4.2 PagedAttention 虚拟内存映射架构
 
 - 4.2.1 操作系统分页启发：将连续的逻辑 KV Cache 切分为固定大小（如 16 或 32 Tokens）的逻辑块（Logical Blocks） <a id="s01-4-2-1"></a> [DONE]
 - 4.2.2 物理块池（Physical Block Pool）与块表（Block Table）：按需动态分配非连续显存与地址转换 <a id="s01-4-2-2"></a> [DONE]
-- 4.2.3 PagedAttention CUDA 内核改造：在 Attention 计算循环中通过 Block Table 指针跳转（Gather）读取非连续 KV 块 <a id="s01-4-2-3"></a> [WAITING]
+- 4.2.3 PagedAttention CUDA 内核改造：在 Attention 计算循环中通过 Block Table 指针跳转（Gather）读取非连续 KV 块 <a id="s01-4-2-3"></a> [DONE]
 
 <a id="s01-4-3"></a>
 ### 4.3 基于块共享的高级解码与零拷贝优化
 
-- 4.3.1 并行采样（Parallel Sampling, `n > 1`）：多个输出序列共享同一份 Prompt 物理 KV 块与引用计数（Reference Counting） <a id="s01-4-3-1"></a> [WAITING]
-- 4.3.2 写时复制（Copy-on-Write, CoW）：当共享最后一个未满物理块的多个分支各自生成新 Token 时的块分裂机制 <a id="s01-4-3-2"></a> [WAITING]
+- 4.3.1 并行采样（Parallel Sampling, `n > 1`）：多个输出序列共享同一份 Prompt 物理 KV 块与引用计数（Reference Counting） <a id="s01-4-3-1"></a> [DONE]
+- 4.3.2 写时复制（Copy-on-Write, CoW）：当共享最后一个未满物理块的多个分支各自生成新 Token 时的块分裂机制 <a id="s01-4-3-2"></a> [DONE]
 - 4.3.3 束搜索（Beam Search）中的动态块共享与淘汰分支物理块的即时回收 <a id="s01-4-3-3"></a> [WAITING]
 - 4.3.4 vLLM V1 架构演进：极简主循环重构、零开销前缀缓存与 CPU 调度开销的极致剥离 <a id="s01-4-3-4"></a> [WAITING]
 
