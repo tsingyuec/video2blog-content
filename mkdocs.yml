@@ -35,6 +35,10 @@ theme:
     # 悬停侧栏/正文链接时预取该页（material 只预取当前悬停的这一个 href，不会批量拉全站）
     - navigation.instant.prefetch
     - navigation.instant.progress
+    # 全站 4300+ 条导航若整棵渲染进每页，单页 HTML 会到 4 MB、产物 10 GB。
+    # prune 只展开当前页所在分支，其余分支折叠成单个链接（每页约 30 条）。
+    # 注意：与 navigation.expand / navigation.sections 不兼容，本项目未启用。
+    - navigation.prune
     - navigation.top
     - navigation.tracking
     - search.suggest
